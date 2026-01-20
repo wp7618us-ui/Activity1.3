@@ -1,0 +1,434 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "d511874b-33b2-44f3-8440-4a65ab520dba",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#Activity 1.3.3 - Intro to plotnine"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "b8674806-5470-496c-a46e-8dfb14f313a7",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import polars as pl\n",
+    "import plotnine as pn"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "27b70dd3-6f00-4aa4-b283-17c38bd6f0ac",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#This code expands the default plot size:\n",
+    "pn.options.figure_size = (6, 4)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "274245e9-431e-49c7-8020-6a878d41627e",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#Load Example Data"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "4a7c066c-bf8f-4b82-92c3-6ff18fffc10b",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "mexico_hc_spending = pl.read_csv(\"https://github.com/yardsale8/DSCI_210_R_notebooks/raw/main/data/Mexico_Health_Spending.csv\")\n",
+    "\n",
+    "mexico_hc_spending.head()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "71737a81-8000-415a-b23e-d34fefeb909b",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#Step 1: Clean spending column name"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "69bd6d02-8c02-4e46-b504-c07e96844c67",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "mexico_hc_spending.columns"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "6dcabcc1-c42d-4f14-9ad3-81d3376de0ee",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "['Year',\n",
+    " 'Type',\n",
+    " 'Spending (in billions, 2017 Purchasing Power Party Dollars PPP $)']"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "b52838ac-9c01-4caa-be2a-c8379a9bb058",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#Step 2: Use rename to clean up the name"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "c711e962-29f1-472f-a865-04050cd4ea72",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "mexico_hc_spending = (mexico_hc_spending\n",
+    "                      .rename({'Spending (in billions, 2017 Purchasing Power Dollars PPP $)':'spending'})\n",
+    "                     )\n",
+    "mexico_hc_spending.head()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "29b5873c-6d87-481f-aa1f-d4b6ec041aea",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#import plotnine as pn #Only once at the top of notebook"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "5e2c69b5-9348-4ad5-b05a-36330357017c",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#(pn.ggplot(data = mexico_hc_spending)\n",
+    "# + pn.geom_bar(pn.aes(x = \"Year\",\n",
+    "#                     y = \"Spending\",\n",
+    "#                     fill = \"Type\"),\n",
+    "#                     position = \"stack\",\n",
+    "#                     stat = 'identity'\n",
+    "#                     )\n",
+    "#)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "0ad92208-5867-445e-a6e3-efcfeaefda65",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from plotnine import ggplot, geom_bar, aes #Might need to do this every time\n",
+    "\n",
+    "(ggplot(data = mexico_hc_spending)\n",
+    " + geom_bar(aes(x = \"Year\",\n",
+    "                y = \"Spending\",\n",
+    "                     fill = \"Type\"),\n",
+    "                     position = \"stack\",\n",
+    "                     stat = 'identity'\n",
+    "                     )\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "dc8d1ebc-c5a5-4ace-9ad1-d11071e6bf35",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#Part 1 code below"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "7875391a-5e15-4c33-b0cd-215fccd4c869",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "(pn.ggplot(data = mexico_hc_spending)\n",
+    " + pn.geom_bar(pn.aes(x = \"Year\",\n",
+    "                      y = \"Spending\",\n",
+    "                      color = \"Type\"))\n",
+    " + pn.geom_point(aes(x = \"Year\",\n",
+    "                     y = \"Spending\",\n",
+    "                     color=\"Type\"))\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "840228a6-7edf-41ad-babf-1e96359c9595",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#Part 2 code below"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "8a8ae258-855c-4e31-8126-ac939b20bc2b",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from plotnine import ggplot, aes, geom_line, geom_point\n",
+    "\n",
+    "(ggplot(data=mexico_hc_spending)\n",
+    " + geom_line(aes(x = \"Year\",\n",
+    "                 y = \"Spending\",\n",
+    "                 color = \"Type\"))\n",
+    " + geom_point(aes(x = \"Year\",\n",
+    "                  y = \"Spending\",\n",
+    "                  color=\"Type\"))\n",
+    ") "
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "18efda29-f984-47f6-abf8-a1ed2809ad39",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Task 1\n",
+    "# Data: \n",
+    "# Geometry:\n",
+    "# Mapping:\n",
+    "# _ -> _\n",
+    "# _ -> _\n",
+    "# Modifers:\n",
+    "# _ -> _\n",
+    "# _ -> _"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "5d2b170b-f43f-4efd-8738-96cb624834da",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#Activity 1.3.4 - Layers and facets in plotnine"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "eb1cefad-6b2b-42c9-9d48-c699e44a6634",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from plotnine import ggplot, geo_line, geom_point, aes\n",
+    "\n",
+    "#line first, then points\n",
+    "(ggplot(data = mexico_hc_spending)\n",
+    " + geom_line(aes(x = \"Year\",\n",
+    "                 y = \"Spending\",\n",
+    "                 color = \"Type\"),\n",
+    "                 size = 3)\n",
+    " + geom_point(aes(x = \"Year\",\n",
+    "                  y = \"Spending\"),\n",
+    "                  color = \"black\",\n",
+    "                  size = 6)\n",
+    ")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "92c8aee1-d489-4a4b-9d0e-a10f2013763f",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#    Faceting in ggplot"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "ceef7547-4511-4ecc-8db9-49ea08e02193",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 1. + facet_grid(rows = \"col_name\") to facet Y,\n",
+    "# 2. + facet_grid(cols = \"col_name\") to facet X,\n",
+    "# 3. + facet_grid(cols = \"col1\", rows = \"col2\") to facet both X and Y"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "5c3bd1d6-8029-4e4e-af8e-e38ea5fff970",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#    Example:"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "062c5b44-5ed7-477f-a7cc-72b5fc914cd6",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#from plotnine import ggplot, geom_point, aes, facet_grid\n",
+    "#(ggplot(births)\n",
+    "# + geom_point(aes(x = \"Mother Age\",\n",
+    "#                  y = \"Birth Weight (Grams)\",\n",
+    "#                  color = \"Mother Smoker\")\n",
+    "#             )\n",
+    "# + facet_grid(rows = \"Mother Smoker\")\n",
+    "# )"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "6f284703-ed9d-49d7-8176-0bc972169f33",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#Activity 1.3.5 - Preprocessing data inside a specification"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "4fed000c-e8a9-4294-b830-19e37c83245a",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#    Removes missingness"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "0bf55143-9536-44c2-8a72-cb60dc952016",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#from plotnine import ggplot, geom_point, aes, facet_grid\n",
+    "#(ggplot(births                                 # When preprocessing, start with the data\n",
+    "#        .filter(pl.col(\"Mother Smoker\") != '') # Preprocessing steps go here\n",
+    "#        )\n",
+    "# + geom_point(aes(x = \"Mother Age\",           \n",
+    "#                  y = \"Birth Weight (Grams)\",\n",
+    "#                  color = \"Mother Smoker\")\n",
+    "#             )\n",
+    "# + facet_grid(rows = \"Mother Smoker\")\n",
+    "# )"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "1d298fe4-0209-47d9-b126-c32db5982c61",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#from plotnine import ggplot, goem_bar, aes\n",
+    "\n",
+    "#(ggplot(births)\n",
+    "# + geom_bar(aes(x = \"Mother Smoker\"),           \n",
+    "#            stat = 'count'\n",
+    "#           )\n",
+    "#)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "ed0ffe5c-956d-417a-a877-518dfc3ec0c7",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#(ggplot(births)\n",
+    "# + geom_bar(aes(x = \"Low Birth\",  \n",
+    "#                fill = \"Gender\"),\n",
+    "#            stat = 'count'\n",
+    "#            position = 'dodge'\n",
+    "#           )\n",
+    "#)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "28f72653-fb39-42dd-a96a-0a3a7a63b76c",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#from plotnine import ggplot, aes, stat_summary\n",
+    "#import numpy as np #for the mean, median, etc.\n",
+    "\n",
+    "#(ggplot(data = world_bank)\n",
+    "# + aes(x = \"Year\",\n",
+    "#       y = \"Fertility_Rate_births_per_woman\",\n",
+    "#       color = \"Region\")\n",
+    "# + stat_summary(geom = 'point', fun_y = np.mean)   \n",
+    "#)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "70f96a3b-e0ab-4987-9e73-6128ef7693f4",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#Activity 1.3.6 - Facet wraps in plotnine"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.9"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
